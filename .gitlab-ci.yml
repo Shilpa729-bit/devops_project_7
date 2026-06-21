@@ -1,0 +1,37 @@
+variables:
+  APP_NAME: "DemoApp"
+
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - echo "Building $APP_NAME"
+    - mkdir output
+    - echo "Version 1.0" > output/version.txt
+
+  artifacts:
+    paths:
+      - output/
+
+test:
+  stage: test
+  script:
+    - test -f output/version.txt
+    - echo "Tests Passed"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual
+  
+
+deploy:
+  stage: deploy
+  script:
+    - cat output/version.txt
+    - echo "Deploy Successful"
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
